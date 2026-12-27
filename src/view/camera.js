@@ -7,14 +7,14 @@ export function createChaseCamera() {
   return {
     camera,
     reset() { snap = true; },
-    update(jet, dt, t) {
+    update(jet, dt, t, cockpit = false) {
       f.copy(forward(jet));
-      target.copy(jet.pos).addScaledVector(f, -27); target.y += 7;
+      target.copy(jet.pos).addScaledVector(f, cockpit ? 6 : -27); target.y += cockpit ? 1.4 : 7;
       target.y = Math.max(target.y, height(target.x, target.z) + 4, 3);
-      if (snap) { camera.position.copy(target); snap = false; }
+      if (snap || cockpit) { camera.position.copy(target); snap = false; }
       // follow tightly along the flight direction, loosely across it
       else camera.position.addScaledVector(jet.vel, dt).lerp(target, 1 - Math.exp(-6 * dt));
-      roll += (jet.roll * .4 - roll) * (1 - Math.exp(-5 * dt));
+      roll += (jet.roll * (cockpit ? 1 : .4) - roll) * (1 - Math.exp(-5 * dt));
       const shake = jet.alive ? Math.max(0, (60 - jet.pos.y) / 60) * .25 + Math.max(0, (jet.speed - 260) / 60) * .12 : 0;
       camera.position.y += Math.sin(t * 61) * shake; camera.position.x += Math.sin(t * 47) * shake;
       camera.lookAt(target.copy(jet.pos).addScaledVector(f, 40));

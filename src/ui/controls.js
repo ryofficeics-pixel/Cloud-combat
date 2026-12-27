@@ -1,5 +1,5 @@
 // DOM side of the touch controls: button positions, pointer events, stick drawing
-const BUTTONS = [['boost', 'BOOST'], ['brake', 'BRAKE']];
+const BUTTONS = [['boost', 'BOOST'], ['brake', 'BRAKE'], ['gun', 'GUN'], ['missile', 'MSL'], ['flare', 'FLARE']];
 export function bindControls(touch, root) {
   const make = cls => { const el = document.createElement('div'); el.className = cls; root.append(el); return el; };
   const els = Object.fromEntries(BUTTONS.map(([id, label]) => { const el = make('btn'); el.textContent = label; return [id, el]; }));
@@ -14,8 +14,11 @@ export function bindControls(touch, root) {
   const place = (el, x, y, d) => Object.assign(el.style, { left: `${x - d / 2}px`, top: `${y - d / 2}px`, width: `${d}px`, height: `${d}px` });
   return {
     layout(width, height) {
-      const r = Math.max(30, Math.min(48, height * .11));
-      const buttons = { boost: { x: width - r * 1.6, y: height - r * 3.8, r }, brake: { x: width - r * 1.6, y: height - r * 1.5, r } };
+      const r = Math.max(28, Math.min(44, height * .1));
+      const buttons = {
+        gun: { x: width - r * 1.5, y: height - r * 1.5, r: r * 1.15 }, missile: { x: width - r * 4, y: height - r * 1.3, r },
+        flare: { x: width - r * 1.3, y: height - r * 4, r: r * .9 }, boost: { x: width - r * 3.8, y: height - r * 3.6, r: r * .85 }, brake: { x: width - r * 6.1, y: height - r * 1.1, r: r * .8 },
+      };
       Object.assign(touch.layout, { width, height, buttons });
       for (const [id, b] of Object.entries(buttons)) place(els[id], b.x, b.y, b.r * 2);
     },

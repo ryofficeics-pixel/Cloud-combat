@@ -14,7 +14,10 @@ for (const x of process.argv.slice(2).length ? process.argv.slice(2) : ['0']) {
   await page.goto(`http://localhost:4188/?x=${x}`);
   await page.waitForFunction(() => window.__game, null, { timeout: 120000 });
   await page.tap('#overlay');
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(3000);
+  await page.evaluate(() => { const c = __game.combat; c.time = 20; const p = c.player; c.bandits.forEach((b, i) => Object.assign(b.jet.pos, { x: p.pos.x + 220 + i * 90, y: p.pos.y + 15 * i, z: p.pos.z + (i - 1) * 40 })); });
+  await page.keyboard.press('a');
+  await page.waitForTimeout(3000);
   await page.screenshot({ path: `.superpowers/shots/${x}.png` });
   console.log(x, await page.evaluate(() => ({ x: Math.round(__game.jet.pos.x), y: Math.round(__game.jet.pos.y), alive: __game.jet.alive, scale: __game.governor.scale })));
   await page.close();
