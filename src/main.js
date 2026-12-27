@@ -15,6 +15,7 @@ import { createSkyAndSea } from './view/sky.js';
 import { createWorld } from './view/world.js';
 import { createJetModel, LIVERY } from './view/jet.js';
 import { createChaseCamera } from './view/camera.js';
+import { createSmoother } from './view/smooth.js';
 import { createPost } from './view/post.js';
 import { createGovernor } from './view/quality.js';
 
@@ -30,7 +31,8 @@ function boot() {
   let lost = false;
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; fail('Graphics were interrupted.'); });
 
-  const scene = new THREE.Scene(), sky = createSkyAndSea(scene), world = createWorld(scene), chase = createChaseCamera(), post = createPost(renderer), governor = createGovernor();
+  const scene = new THREE.Scene(), sky = createSkyAndSea(scene), world = createWorld(scene), chase = createChaseCamera(), post = createPost(renderer), governor = createGovernor(), smoother = createSmoother();
+  const moving = () => [combat.player, ...combat.bandits.map(b => b.jet), ...combat.missiles];
   const model = createJetModel(scene, LIVERY.hero);
   const foes = [0, 1, 2].map(() => createJetModel(scene, LIVERY.bandit));
   const effects = createEffects(scene), { smoke, fire } = effects, hud = createHud($('hud')), audio = createAudio();
@@ -117,7 +119,7 @@ function boot() {
     if (tilt && ![...touch.pointers.values()].some(p => p.stick)) Object.assign(input, tilt);
     if (state === 'play') {
       const a = advance(acc, elapsed); acc = a.acc;
-      for (let i = 0; i < a.steps; i++) { const events = stepCombat(combat, input, 1 / 60); effects.handle(events, jet); audio.handle(events, jet); t += 1 / 60; }
+      for (let i = 0; i < a.steps; i++) { smoother.capture(moving()); const events = stepCombat(combat, input, 1 / 60); effects.handle(events, jet); audio.handle(events, jet); t += 1 / 60; }
       if (governor.frame(elapsed * 1000)) resize();
       if (combat.status !== 'playing') {
         t += a.steps ? 0 : elapsed; endTimer += elapsed;
@@ -129,7 +131,9 @@ function boot() {
     }
     audio.frame(jet, combat);
     world.update(jet.pos.x, 1, governor.low ? 350 : 700);
+    const restore = smoother.apply(moving(), state === 'play' ? acc * 60 : 1);
     draw(elapsed, input);
+    restore();
   });
   window.__game = { get jet() { return jet; }, get combat() { return combat; }, world, governor };
 }

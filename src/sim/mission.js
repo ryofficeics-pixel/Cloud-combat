@@ -12,7 +12,7 @@ const ACE = { clouds: -1, ocean: 0, forest: 0, canyon: 1, snow: 2, finale: -1 };
 export function createCombat(difficulty = 'normal', startX = 0) {
   const player = createJet({ x: startX, y: startX > 15000 ? 260 : 700 });
   const bandits = [0, 1, 2].map(i => ({
-    jet: createJet({ x: startX + 700 + i * 180, y: player.pos.y + 40 * (i - 1), z: centre(startX) + (i - 1) * 90 }),
+    jet: createJet({ x: startX + [1500, 1200, 1800][i], y: player.pos.y + 90 * (i - 1), z: centre(startX) + (i - 1) * (zoneAt(startX) === 'canyon' ? 40 : 800) }),
     brain: createBrain(i), arsenal: createArsenal(), wait: 8 + i * 5, dead: false,
   }));
   return { difficulty, rules: DIFFICULTY[difficulty], player, bandits, arsenal: createArsenal(), missiles: [], status: 'playing', zone: zoneAt(startX), time: 0, kills: 0, hits: 0, held: {} };
@@ -43,7 +43,7 @@ export function stepCombat(s, input, dt) {
     const j = b.jet;
     if (!j.alive) continue;
     // never let one drop out of the fight
-    if (length(sub(j.pos, p.pos)) > 2600) { const x = p.pos.x + (j.pos.x < p.pos.x ? -700 : 900); Object.assign(j.pos, { x, z: centre(x), y: Math.max(p.pos.y, height(x, centre(x)) + 90) }); j.yaw = 0; }
+    if (length(sub(j.pos, p.pos)) > 2600) { const x = p.pos.x + (j.pos.x < p.pos.x ? -700 : 900); Object.assign(j.pos, { x, z: centre(x) + (zoneAt(x) === 'canyon' ? 0 : b.brain.lane * 700), y: Math.max(p.pos.y, height(x, centre(x)) + 90) }); j.yaw = 0; }
     stepFlight(j, think(b.brain, j, p, dt), dt);
     if (!j.alive) continue;
     const range = length(sub(p.pos, j.pos)), aim = angleTo(j, p.pos);

@@ -19,3 +19,11 @@ test('a bot that fights can win', () => {
 });
 test('a pilot who does nothing loses', () => { const s = createCombat('hard'); for (let i = 0; i < 60 * 600 && s.status === 'playing'; i++) step(s); assert.equal(s.status, 'lost'); });
 test('the winner keeps flying after the last kill', () => { const s = createCombat('normal'); s.bandits.forEach(b => { b.jet.health = 0; }); step(s); const x = s.player.pos.x; step(s); assert.ok(s.player.pos.x > x); });
+test('bandits start far apart and stay spread', () => {
+  const s = createCombat('normal');
+  const closest = () => Math.min(...[[0, 1], [0, 2], [1, 2]].map(([a, b]) => Math.hypot(s.bandits[a].jet.pos.x - s.bandits[b].jet.pos.x, s.bandits[a].jet.pos.z - s.bandits[b].jet.pos.z)));
+  assert.ok(closest() >= 700, `start ${closest().toFixed(0)} m`);
+  for (const b of s.bandits) assert.ok(b.jet.pos.x - s.player.pos.x >= 1000);
+  for (let i = 0; i < 60 * 8; i++) step(s);
+  assert.ok(closest() >= 400, `after 8 s ${closest().toFixed(0)} m`);
+});
